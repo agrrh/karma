@@ -1243,6 +1243,39 @@ describe("SilenceFormStore.data startsAt & endsAt validation", () => {
     const diffMS = differenceInMilliseconds(store.data.endsAt, endsAt);
     expect(diffMS).toBe(-1 * 60 * 1000);
   });
+
+  it("setDuration() sets endsAt from startsAt plus duration", () => {
+    const startsAt = new Date(2063, 1, 1, 0, 0, 0);
+    store.data.setStart(startsAt);
+    store.data.setDuration({ days: 2, hours: 3, minutes: 4 });
+    expect(store.data.startsAt.toISOString()).toBe(startsAt.toISOString());
+    expect(differenceInMinutes(store.data.endsAt, startsAt)).toBe(
+      2 * 24 * 60 + 3 * 60 + 4,
+    );
+  });
+
+  it("setDuration() with zero duration sets minimum 1 minute", () => {
+    const startsAt = new Date(2063, 1, 1, 0, 0, 0);
+    store.data.setStart(startsAt);
+    store.data.setDuration({ days: 0, hours: 0, minutes: 0 });
+    expect(
+      differenceInMilliseconds(store.data.endsAt, startsAt),
+    ).toBe(60 * 1000);
+  });
+
+  it("setDuration(90 minutes) keeps total duration, toDuration normalizes it", () => {
+    const startsAt = new Date(2063, 1, 1, 0, 0, 0);
+    store.data.setStart(startsAt);
+    inReactiveContext(() => {
+      store.data.setDuration({ days: 0, hours: 0, minutes: 90 });
+      expect(differenceInMinutes(store.data.endsAt, startsAt)).toBe(90);
+      expect(store.data.toDuration).toMatchObject({
+        days: 0,
+        hours: 1,
+        minutes: 30,
+      });
+    });
+  });
 });
 
 describe("SilenceFormStore.tab", () => {

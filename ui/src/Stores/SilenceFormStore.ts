@@ -546,6 +546,13 @@ class SilenceFormStoreData {
     this.endsAt = endsAt;
   }
 
+  setDuration(duration: DurationT) {
+    const totalMinutes =
+      duration.days * 24 * 60 + duration.hours * 60 + duration.minutes;
+    this.endsAt = addMinutes(this.startsAt, totalMinutes);
+    this.verifyStarEnd();
+  }
+
   incStart(minutes: number) {
     this.startsAt = addMinutes(this.startsAt, minutes);
     this.verifyStarEnd();
