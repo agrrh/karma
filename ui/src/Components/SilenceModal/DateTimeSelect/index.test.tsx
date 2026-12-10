@@ -714,7 +714,7 @@ describe("<TabContentDuration /> manual input", () => {
   it("Enter commits typed value", () => {
     const { container } = renderDuration();
     const input = inputAtIndex(container, 1); // hours
-    fireEvent.focus(input);
+    input.focus();
     fireEvent.change(input, { target: { value: "3" } });
     fireEvent.keyDown(input, { key: "Enter" });
     // 366 days offset of the initial duration plus 3 typed hours
@@ -724,6 +724,49 @@ describe("<TabContentDuration /> manual input", () => {
         silenceFormStore.data.startsAt,
       ),
     ).toBe(366 * 24 * 60 + 3 * 60);
+  });
+
+  it("Enter then blur commits only once (minutes overflow normalizes)", () => {
+    const { container } = renderDuration();
+    const input = inputAtIndex(container, 2); // minutes
+    input.focus();
+    fireEvent.change(input, { target: { value: "90" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.blur(input);
+    expect(
+      differenceInMinutes(
+        silenceFormStore.data.endsAt,
+        silenceFormStore.data.startsAt,
+      ),
+    ).toBe(366 * 24 * 60 + 90);
+    expect(input.value).toBe("30");
+  });
+
+  it("Enter then blur commits only once (hours overflow normalizes)", () => {
+    const { container } = renderDuration();
+    const input = inputAtIndex(container, 1); // hours
+    input.focus();
+    fireEvent.change(input, { target: { value: "25" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.blur(input);
+    expect(
+      differenceInMinutes(
+        silenceFormStore.data.endsAt,
+        silenceFormStore.data.startsAt,
+      ),
+    ).toBe(366 * 24 * 60 + 25 * 60);
+    expect(input.value).toBe("1");
+  });
+
+  it("value above the cap reverts on blur", () => {
+    const { container } = renderDuration();
+    const oldEndsAt = silenceFormStore.data.endsAt.toISOString();
+    const input = inputAtIndex(container, 0); // days
+    input.focus();
+    fireEvent.change(input, { target: { value: "1000000" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.endsAt.toISOString()).toBe(oldEndsAt);
+    expect(input.value).toBe("366");
   });
 
   it("invalid value reverts on blur and leaves silence unchanged", () => {

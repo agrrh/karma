@@ -4,6 +4,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleUp } from "@fortawesome/free-solid-svg-icons/faAngleUp";
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons/faAngleDown";
 
+// guard against Date overflow: anything above this is reverted like invalid input
+const MAX_INPUT_VALUE = 999999;
+
 const Duration: FC<{
   value: number;
   label: string;
@@ -47,7 +50,7 @@ const Duration: FC<{
     const trimmed = inputValue.trim();
     const parsed = trimmed === "" ? Number.NaN : Number(trimmed);
     // revert empty or invalid input to the current value
-    if (!Number.isInteger(parsed) || parsed < 0) {
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > MAX_INPUT_VALUE) {
       setInputValue(String(value));
       return;
     }
@@ -95,7 +98,10 @@ const Duration: FC<{
                   commit();
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") commit();
+                  // blur so the single blur path commits exactly once:
+                  // committing here directly would let a subsequent blur
+                  // re-commit the stale input against the normalized value
+                  if (event.key === "Enter") event.currentTarget.blur();
                 }}
               />
             </td>
