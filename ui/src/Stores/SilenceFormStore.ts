@@ -4,6 +4,8 @@ import { parseISO } from "date-fns/parseISO";
 import { addHours } from "date-fns/addHours";
 import { addMinutes } from "date-fns/addMinutes";
 import { subMinutes } from "date-fns/subMinutes";
+import { setHours } from "date-fns/setHours";
+import { setMinutes } from "date-fns/setMinutes";
 import { differenceInDays } from "date-fns/differenceInDays";
 import { differenceInHours } from "date-fns/differenceInHours";
 import { differenceInMinutes } from "date-fns/differenceInMinutes";
@@ -550,6 +552,26 @@ class SilenceFormStoreData {
     const totalMinutes =
       duration.days * 24 * 60 + duration.hours * 60 + duration.minutes;
     this.endsAt = addMinutes(this.startsAt, totalMinutes);
+    this.verifyStarEnd();
+  }
+
+  setStartHour(hour: number) {
+    this.startsAt = setHours(this.startsAt, hour);
+    this.verifyStarEnd();
+  }
+
+  setStartMinute(minute: number) {
+    this.startsAt = setMinutes(this.startsAt, minute);
+    this.verifyStarEnd();
+  }
+
+  setEndHour(hour: number) {
+    this.endsAt = setHours(this.endsAt, hour);
+    this.verifyStarEnd();
+  }
+
+  setEndMinute(minute: number) {
+    this.endsAt = setMinutes(this.endsAt, minute);
     this.verifyStarEnd();
   }
 

@@ -1276,6 +1276,48 @@ describe("SilenceFormStore.data startsAt & endsAt validation", () => {
       });
     });
   });
+
+  it("setStartHour() sets the hour of startsAt keeping the rest", () => {
+    store.data.setStart(new Date(2063, 1, 1, 0, 30, 0));
+    store.data.setStartHour(14);
+    expect(store.data.startsAt.getHours()).toBe(14);
+    expect(store.data.startsAt.getMinutes()).toBe(30);
+    expect(store.data.startsAt.getDate()).toBe(1);
+  });
+
+  it("setStartMinute() sets the minute of startsAt keeping the rest", () => {
+    store.data.setStart(new Date(2063, 1, 1, 10, 0, 0));
+    store.data.setStartMinute(45);
+    expect(store.data.startsAt.getHours()).toBe(10);
+    expect(store.data.startsAt.getMinutes()).toBe(45);
+  });
+
+  it("setEndHour() sets the hour of endsAt", () => {
+    store.data.setStart(new Date(2063, 1, 1, 0, 0, 0));
+    store.data.setEnd(new Date(2063, 1, 1, 1, 0, 0));
+    store.data.setEndHour(5);
+    expect(store.data.endsAt.toISOString()).toBe(
+      new Date(2063, 1, 1, 5, 0, 0).toISOString(),
+    );
+  });
+
+  it("setEndMinute() sets the minute of endsAt", () => {
+    store.data.setStart(new Date(2063, 1, 1, 0, 0, 0));
+    store.data.setEnd(new Date(2063, 1, 1, 1, 0, 0));
+    store.data.setEndMinute(30);
+    expect(store.data.endsAt.toISOString()).toBe(
+      new Date(2063, 1, 1, 1, 30, 0).toISOString(),
+    );
+  });
+
+  it("setEndHour() before startsAt applies the 1 minute minimum", () => {
+    store.data.setStart(new Date(2063, 1, 1, 5, 0, 0));
+    store.data.setEnd(new Date(2063, 1, 1, 6, 0, 0));
+    store.data.setEndHour(4);
+    expect(
+      differenceInMilliseconds(store.data.endsAt, store.data.startsAt),
+    ).toBe(60 * 1000);
+  });
 });
 
 describe("SilenceFormStore.tab", () => {
