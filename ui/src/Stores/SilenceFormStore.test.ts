@@ -1258,9 +1258,9 @@ describe("SilenceFormStore.data startsAt & endsAt validation", () => {
     const startsAt = new Date(2063, 1, 1, 0, 0, 0);
     store.data.setStart(startsAt);
     store.data.setDuration({ days: 0, hours: 0, minutes: 0 });
-    expect(
-      differenceInMilliseconds(store.data.endsAt, startsAt),
-    ).toBe(60 * 1000);
+    expect(differenceInMilliseconds(store.data.endsAt, startsAt)).toBe(
+      60 * 1000,
+    );
   });
 
   it("setDuration(90 minutes) keeps total duration, toDuration normalizes it", () => {

@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleUp } from "@fortawesome/free-solid-svg-icons/faAngleUp";
@@ -9,8 +9,11 @@ const Duration: FC<{
   label: string;
   onInc: () => void;
   onDec: () => void;
-}> = ({ value, label, onInc, onDec }) => {
+  onSet: (value: number) => void;
+}> = ({ value, label, onInc, onDec, onSet }) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const focusedRef = useRef(false);
+  const [inputValue, setInputValue] = useState(() => String(value));
 
   useEffect(() => {
     const cancelWheel = (event: Event) => event.preventDefault();
@@ -24,12 +27,34 @@ const Duration: FC<{
     };
   }, []);
 
+  // sync the input with value changes made from outside (buttons, wheel)
+  // while the user is not editing it
+  useEffect(() => {
+    if (!focusedRef.current) {
+      setInputValue(String(value));
+    }
+  }, [value]);
+
   const onWheel = (deltaY: number) => {
     if (deltaY < 0) {
       onInc();
     } else {
       onDec();
     }
+  };
+
+  const commit = () => {
+    const trimmed = inputValue.trim();
+    const parsed = trimmed === "" ? Number.NaN : Number(trimmed);
+    // revert empty or invalid input to the current value
+    if (!Number.isInteger(parsed) || parsed < 0) {
+      setInputValue(String(value));
+      return;
+    }
+    if (parsed !== value) {
+      onSet(parsed);
+    }
+    setInputValue(String(parsed));
   };
 
   return (
@@ -54,7 +79,25 @@ const Duration: FC<{
           </tr>
           <tr>
             <td className="w-50 text-center">
-              <h2>{value}</h2>
+              <input
+                type="number"
+                className="components-duration-input"
+                min={0}
+                step={1}
+                aria-label={label}
+                value={inputValue}
+                onChange={(event) => setInputValue(event.target.value)}
+                onFocus={() => {
+                  focusedRef.current = true;
+                }}
+                onBlur={() => {
+                  focusedRef.current = false;
+                  commit();
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") commit();
+                }}
+              />
             </td>
             <td className="w-50">
               <span className="text-muted ms-2">{label}</span>

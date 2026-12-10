@@ -215,12 +215,24 @@ const TabContentDuration: FC<{
         value={silenceFormStore.data.toDuration.days}
         onInc={() => silenceFormStore.data.incEnd(60 * 24)}
         onDec={() => silenceFormStore.data.decEnd(60 * 24)}
+        onSet={(days) =>
+          silenceFormStore.data.setDuration({
+            ...silenceFormStore.data.toDuration,
+            days,
+          })
+        }
       />
       <Duration
         label="hours"
         value={silenceFormStore.data.toDuration.hours}
         onInc={() => silenceFormStore.data.incEnd(60)}
         onDec={() => silenceFormStore.data.decEnd(60)}
+        onSet={(hours) =>
+          silenceFormStore.data.setDuration({
+            ...silenceFormStore.data.toDuration,
+            hours,
+          })
+        }
       />
       <Duration
         label="minutes"
@@ -237,6 +249,12 @@ const TabContentDuration: FC<{
               5,
             ),
           )
+        }
+        onSet={(minutes) =>
+          silenceFormStore.data.setDuration({
+            ...silenceFormStore.data.toDuration,
+            minutes,
+          })
         }
       />
     </div>

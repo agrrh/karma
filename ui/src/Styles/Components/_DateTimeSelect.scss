@@ -1,4 +1,31 @@
 /* stylelint-disable selector-class-pattern, custom-property-pattern -- react-day-picker uses underscore class names */
+.components-duration-input {
+  width: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bs-border-radius);
+  background-color: transparent;
+  color: var(--bs-body-color);
+  font-size: 2.5rem;
+  text-align: center;
+
+  // hide native spinners: custom inc/dec buttons are used instead
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  &:hover,
+  &:focus {
+    border-color: var(--bs-border-color);
+    outline: none;
+    box-shadow: none;
+  }
+}
+
 .components-date-range {
   &.rdp-root {
     --rdp-cell-size: 40px;

@@ -5,6 +5,8 @@ import { render, fireEvent } from "@testing-library/react";
 import { addMinutes } from "date-fns/addMinutes";
 import { addHours } from "date-fns/addHours";
 import { differenceInMilliseconds } from "date-fns/differenceInMilliseconds";
+import { differenceInDays } from "date-fns/differenceInDays";
+import { differenceInMinutes } from "date-fns/differenceInMinutes";
 import { format } from "date-fns";
 
 import { SilenceFormStore } from "Stores/SilenceFormStore";
@@ -33,6 +35,11 @@ const renderDateTimeSelect = () => {
   return render(<DateTimeSelect silenceFormStore={silenceFormStore} />);
 };
 
+const durationInputValues = (container: HTMLElement): string[] =>
+  Array.from(
+    container.querySelectorAll<HTMLInputElement>(".components-duration input"),
+  ).map((input) => input.value);
+
 describe("<DateTimeSelect />", () => {
   it("renders 3 tabs", () => {
     const { container } = renderDateTimeSelect();
@@ -45,9 +52,7 @@ describe("<DateTimeSelect />", () => {
     const tab = container.querySelector(".nav-link.active");
     expect(tab).toBeInTheDocument();
     expect(tab?.textContent).toMatch(/Duration/);
-    expect(container.querySelector(".tab-content")?.textContent).toBe(
-      "366days0hours0minutes",
-    );
+    expect(durationInputValues(container)).toEqual(["366", "0", "0"]);
   });
 
   it("'Duration' tab matches snapshot", () => {
@@ -113,9 +118,7 @@ describe("<DateTimeSelect />", () => {
     fireEvent.click(tabs[0]);
     expect(tabs[2].textContent).toMatch(/Duration/);
     fireEvent.click(tabs[2]);
-    expect(container.querySelector(".tab-content")?.textContent).toBe(
-      "366days0hours0minutes",
-    );
+    expect(durationInputValues(container)).toEqual(["366", "0", "0"]);
   });
 
   it("'Ends' tab offset badge is updated after 1 minute", () => {
@@ -682,5 +685,73 @@ describe("<TabContentDuration /> dec minute CalculateChangeValue", () => {
   it("inc on 0:1:1 duration sets 0:1:0", () => {
     SetDurationTo(1, 1);
     ValidateDurationButton(8, /angle-down/, -1 * 60 * 1000);
+  });
+});
+
+describe("<TabContentDuration /> manual input", () => {
+  const renderDuration = () =>
+    render(<TabContentDuration silenceFormStore={silenceFormStore} />);
+
+  const inputAtIndex = (container: HTMLElement, index: number) =>
+    container.querySelectorAll<HTMLInputElement>(".components-duration input")[
+      index
+    ];
+
+  it("typing days and blurring updates endsAt", () => {
+    const { container } = renderDuration();
+    const input = inputAtIndex(container, 0);
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "5" } });
+    fireEvent.blur(input);
+    expect(
+      differenceInDays(
+        silenceFormStore.data.endsAt,
+        silenceFormStore.data.startsAt,
+      ),
+    ).toBe(5);
+  });
+
+  it("Enter commits typed value", () => {
+    const { container } = renderDuration();
+    const input = inputAtIndex(container, 1); // hours
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "3" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    // 366 days offset of the initial duration plus 3 typed hours
+    expect(
+      differenceInMinutes(
+        silenceFormStore.data.endsAt,
+        silenceFormStore.data.startsAt,
+      ),
+    ).toBe(366 * 24 * 60 + 3 * 60);
+  });
+
+  it("invalid value reverts on blur and leaves silence unchanged", () => {
+    const { container } = renderDuration();
+    const oldEndsAt = silenceFormStore.data.endsAt.toISOString();
+    const input = inputAtIndex(container, 0);
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "-3" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.endsAt.toISOString()).toBe(oldEndsAt);
+    expect(input.value).toBe("366");
+  });
+
+  it("empty value reverts on blur", () => {
+    const { container } = renderDuration();
+    const oldEndsAt = silenceFormStore.data.endsAt.toISOString();
+    const input = inputAtIndex(container, 2); // minutes
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.endsAt.toISOString()).toBe(oldEndsAt);
+    expect(input.value).toBe("0");
+  });
+
+  it("button click updates input value", () => {
+    const { container } = renderDuration();
+    const buttons = container.querySelectorAll("td > span");
+    fireEvent.click(buttons[0]); // days inc
+    expect(inputAtIndex(container, 0).value).toBe("367");
   });
 });
