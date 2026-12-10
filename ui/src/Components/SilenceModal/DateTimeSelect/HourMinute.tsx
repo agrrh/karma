@@ -35,12 +35,16 @@ const TimeInput: FC<{
   const [inputValue, setInputValue] = useState(() => pad(value));
 
   // sync the input with value changes made from outside (buttons, wheel)
-  // while the user is not editing it
+  // while the user is not editing it. No dependency array on purpose: the
+  // store may clamp a committed value back to the pre-edit value (e.g.
+  // verifyStarEnd), leaving the value prop unchanged while the input still
+  // shows the rejected text — resyncing on every render covers that case
+  // too (React bails out when the string is unchanged, so no render loop).
   useEffect(() => {
     if (!focusedRef.current) {
       setInputValue(pad(value));
     }
-  }, [value]);
+  });
 
   const commit = () => {
     const trimmed = inputValue.trim();

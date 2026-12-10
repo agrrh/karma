@@ -1318,6 +1318,27 @@ describe("SilenceFormStore.data startsAt & endsAt validation", () => {
       differenceInMilliseconds(store.data.endsAt, store.data.startsAt),
     ).toBe(60 * 1000);
   });
+
+  it("setStartHour() clamps a past startsAt back to now", () => {
+    const now = new Date();
+    now.setSeconds(0);
+    store.data.setStart(new Date(2000, 1, 1, 0, 0, 0));
+    store.data.setEnd(new Date(2063, 1, 1, 0, 0, 0));
+    store.data.setStartHour(14);
+    // the hour lands in the past, verifyStarEnd() clamps startsAt back to now
+    expect(store.data.startsAt >= now).toBeTruthy();
+    expect(store.data.startsAt.getHours()).toBe(now.getHours());
+  });
+
+  it("setStartMinute() clamps a past startsAt back to now", () => {
+    const now = new Date();
+    now.setSeconds(0);
+    store.data.setStart(new Date(2000, 1, 1, 0, 0, 0));
+    store.data.setEnd(new Date(2063, 1, 1, 0, 0, 0));
+    store.data.setStartMinute(45);
+    expect(store.data.startsAt >= now).toBeTruthy();
+    expect(store.data.startsAt.getMinutes()).toBe(now.getMinutes());
+  });
 });
 
 describe("SilenceFormStore.tab", () => {

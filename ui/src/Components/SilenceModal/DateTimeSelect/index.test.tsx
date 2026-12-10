@@ -797,6 +797,28 @@ describe("<TabContentDuration /> manual input", () => {
     fireEvent.click(buttons[0]); // days inc
     expect(inputAtIndex(container, 0).value).toBe("367");
   });
+
+  it("typing 0 minutes with a 1 minute duration shows the clamped value", () => {
+    silenceFormStore.data.setStart(new Date(2060, 1, 1, 0, 0, 0));
+    silenceFormStore.data.setEnd(new Date(2060, 1, 1, 0, 1, 0));
+
+    const { container } = renderDuration();
+    const input = inputAtIndex(container, 2); // minutes
+    input.focus();
+    fireEvent.change(input, { target: { value: "0" } });
+    fireEvent.blur(input);
+
+    // setDuration with 0 minutes makes endsAt == startsAt, verifyStarEnd()
+    // clamps it back to startsAt + 1 minute: the minutes prop stays 1 and
+    // the input must resync instead of sticking to the rejected "0"
+    expect(
+      differenceInMinutes(
+        silenceFormStore.data.endsAt,
+        silenceFormStore.data.startsAt,
+      ),
+    ).toBe(1);
+    expect(input.value).toBe("1");
+  });
 });
 
 describe("<TabContentStart /> manual time input", () => {
@@ -865,6 +887,23 @@ describe("<TabContentStart /> manual time input", () => {
     fireEvent.click(buttons[0]); // hour inc
     expect(timeInput(container, ".components-hour").value).toBe("01");
   });
+
+  it("typing a past hour shows the clamped current hour after blur", () => {
+    jest.setSystemTime(new Date(2060, 1, 1, 14, 30, 0).getTime());
+    silenceFormStore.data.setStart(new Date(2060, 1, 1, 14, 30, 0));
+
+    const { container } = renderStartTab();
+    const input = timeInput(container, ".components-hour");
+    input.focus();
+    fireEvent.change(input, { target: { value: "10" } });
+    fireEvent.blur(input);
+
+    // setStartHour(10) lands in the past: verifyStarEnd() clamps startsAt
+    // back to now (14:30), the hour prop stays 14 — the input must resync
+    // to the clamped value instead of sticking to the rejected "10"
+    expect(silenceFormStore.data.startsAt.getHours()).toBe(14);
+    expect(input.value).toBe("14");
+  });
 });
 
 describe("<TabContentEnd /> manual time input", () => {
@@ -880,5 +919,26 @@ describe("<TabContentEnd /> manual time input", () => {
     fireEvent.blur(input);
     expect(silenceFormStore.data.endsAt.getHours()).toBe(5);
     expect(input.value).toBe("05");
+  });
+
+  it("typing an hour that clamps endsAt shows the clamped hour after blur", () => {
+    silenceFormStore.data.setStart(new Date(2060, 1, 1, 5, 59, 0));
+    silenceFormStore.data.setEnd(new Date(2060, 1, 1, 6, 30, 0));
+
+    const { container } = render(
+      <TabContentEnd silenceFormStore={silenceFormStore} />,
+    );
+    const input = container.querySelector<HTMLInputElement>(
+      ".components-hour input",
+    )!;
+    input.focus();
+    fireEvent.change(input, { target: { value: "5" } });
+    fireEvent.blur(input);
+
+    // setEndHour(5) lands before startsAt: verifyStarEnd() clamps endsAt to
+    // startsAt + 1 minute (06:00), the hour prop stays 6 — the input must
+    // resync to the clamped value instead of sticking to the rejected "05"
+    expect(silenceFormStore.data.endsAt.getHours()).toBe(6);
+    expect(input.value).toBe("06");
   });
 });
