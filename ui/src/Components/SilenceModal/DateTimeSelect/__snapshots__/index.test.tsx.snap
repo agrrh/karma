@@ -1071,9 +1071,15 @@ exports[`<DateTimeSelect /> 'Ends' tab matches snapshot 1`] = `
               <td
                 class="components-hour"
               >
-                <h2>
-                  00
-                </h2>
+                <input
+                  aria-label="hour"
+                  class="components-hour-minute-input"
+                  max="23"
+                  min="0"
+                  step="1"
+                  type="number"
+                  value="00"
+                />
               </td>
               <td>
                 <h2
@@ -1085,9 +1091,15 @@ exports[`<DateTimeSelect /> 'Ends' tab matches snapshot 1`] = `
               <td
                 class="components-minute"
               >
-                <h2>
-                  00
-                </h2>
+                <input
+                  aria-label="minute"
+                  class="components-hour-minute-input"
+                  max="59"
+                  min="0"
+                  step="1"
+                  type="number"
+                  value="00"
+                />
               </td>
             </tr>
             <tr>
@@ -1964,9 +1976,15 @@ exports[`<DateTimeSelect /> 'Starts' tab matches snapshot 1`] = `
               <td
                 class="components-hour"
               >
-                <h2>
-                  00
-                </h2>
+                <input
+                  aria-label="hour"
+                  class="components-hour-minute-input"
+                  max="23"
+                  min="0"
+                  step="1"
+                  type="number"
+                  value="00"
+                />
               </td>
               <td>
                 <h2
@@ -1978,9 +1996,15 @@ exports[`<DateTimeSelect /> 'Starts' tab matches snapshot 1`] = `
               <td
                 class="components-minute"
               >
-                <h2>
-                  00
-                </h2>
+                <input
+                  aria-label="minute"
+                  class="components-hour-minute-input"
+                  max="59"
+                  min="0"
+                  step="1"
+                  type="number"
+                  value="00"
+                />
               </td>
             </tr>
             <tr>

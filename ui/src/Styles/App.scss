@@ -14,15 +14,10 @@
   min-width: 1%;
 }
 
-.components-hour h2,
-.components-minute h2 {
-  font-size: 2.5rem;
-}
-
 @media (width >= 768px) {
-.mw-md-25 {
-  max-width: 25%;
-}
+  .mw-md-25 {
+    max-width: 25%;
+  }
 }
 
 // The system reduced-motion setting disables all motion effects.

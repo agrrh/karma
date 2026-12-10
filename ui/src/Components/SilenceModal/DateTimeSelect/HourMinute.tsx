@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef, MouseEvent, WheelEvent } from "react";
+import { FC, useEffect, useRef, useState, MouseEvent, WheelEvent } from "react";
 
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -22,13 +22,84 @@ const IconTd: FC<{
   </td>
 );
 
+// clock display is zero-padded ("00".."23", "00".."59")
+const pad = (value: number): string => String(value).padStart(2, "0");
+
+const TimeInput: FC<{
+  value: number;
+  max: number;
+  label: string;
+  onSet: (value: number) => void;
+}> = ({ value, max, label, onSet }) => {
+  const focusedRef = useRef(false);
+  const [inputValue, setInputValue] = useState(() => pad(value));
+
+  // sync the input with value changes made from outside (buttons, wheel)
+  // while the user is not editing it
+  useEffect(() => {
+    if (!focusedRef.current) {
+      setInputValue(pad(value));
+    }
+  }, [value]);
+
+  const commit = () => {
+    const trimmed = inputValue.trim();
+    const parsed = trimmed === "" ? Number.NaN : Number(trimmed);
+    // revert empty, invalid or out-of-range input to the current value
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > max) {
+      setInputValue(pad(value));
+      return;
+    }
+    if (parsed !== value) {
+      onSet(parsed);
+    }
+    setInputValue(pad(parsed));
+  };
+
+  return (
+    <input
+      type="number"
+      className="components-hour-minute-input"
+      min={0}
+      max={max}
+      step={1}
+      aria-label={label}
+      value={inputValue}
+      onChange={(event) => setInputValue(event.target.value)}
+      onFocus={() => {
+        focusedRef.current = true;
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+        commit();
+      }}
+      onKeyDown={(event) => {
+        // blur so the single blur path commits exactly once:
+        // committing here directly would let a subsequent blur
+        // re-commit the stale input against the updated value
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+    />
+  );
+};
+
 const HourMinute: FC<{
   dateValue: Date;
   onHourInc: () => void;
   onHourDec: () => void;
   onMinuteInc: () => void;
   onMinuteDec: () => void;
-}> = ({ dateValue, onHourInc, onHourDec, onMinuteInc, onMinuteDec }) => {
+  onHourSet: (hour: number) => void;
+  onMinuteSet: (minute: number) => void;
+}> = ({
+  dateValue,
+  onHourInc,
+  onHourDec,
+  onMinuteInc,
+  onMinuteDec,
+  onHourSet,
+  onMinuteSet,
+}) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -86,13 +157,18 @@ const HourMinute: FC<{
           </tr>
           <tr>
             <td className="components-hour" onWheel={onHourWheel}>
-              <h2>{hour > 9 ? hour : `0${hour}`}</h2>
+              <TimeInput value={hour} max={23} label="hour" onSet={onHourSet} />
             </td>
             <td>
               <h2 className="mx-2">:</h2>
             </td>
             <td className="components-minute" onWheel={onMinuteWheel}>
-              <h2>{minute > 9 ? minute : `0${minute}`}</h2>
+              <TimeInput
+                value={minute}
+                max={59}
+                label="minute"
+                onSet={onMinuteSet}
+              />
             </td>
           </tr>
           <tr>

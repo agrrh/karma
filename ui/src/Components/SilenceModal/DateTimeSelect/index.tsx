@@ -115,6 +115,8 @@ const TabContentStart: FC<{
         onHourDec={() => silenceFormStore.data.decStart(60)}
         onMinuteInc={() => silenceFormStore.data.incStart(1)}
         onMinuteDec={() => silenceFormStore.data.decStart(1)}
+        onHourSet={(hour) => silenceFormStore.data.setStartHour(hour)}
+        onMinuteSet={(minute) => silenceFormStore.data.setStartMinute(minute)}
       />
     </div>
   );
@@ -176,6 +178,8 @@ const TabContentEnd: FC<{ silenceFormStore: SilenceFormStore }> = observer(
           onHourDec={() => silenceFormStore.data.decEnd(60)}
           onMinuteInc={() => silenceFormStore.data.incEnd(1)}
           onMinuteDec={() => silenceFormStore.data.decEnd(1)}
+          onHourSet={(hour) => silenceFormStore.data.setEndHour(hour)}
+          onMinuteSet={(minute) => silenceFormStore.data.setEndMinute(minute)}
         />
       </div>
     );

@@ -798,3 +798,87 @@ describe("<TabContentDuration /> manual input", () => {
     expect(inputAtIndex(container, 0).value).toBe("367");
   });
 });
+
+describe("<TabContentStart /> manual time input", () => {
+  const renderStartTab = () =>
+    render(<TabContentStart silenceFormStore={silenceFormStore} />);
+
+  const timeInput = (container: HTMLElement, className: string) =>
+    container.querySelector<HTMLInputElement>(`${className} input`)!;
+
+  it("typing hour and blurring updates startsAt", () => {
+    const { container } = renderStartTab();
+    const input = timeInput(container, ".components-hour");
+    input.focus();
+    fireEvent.change(input, { target: { value: "14" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.startsAt.getHours()).toBe(14);
+    expect(input.value).toBe("14");
+  });
+
+  it("typing minute and blurring updates startsAt", () => {
+    const { container } = renderStartTab();
+    const input = timeInput(container, ".components-minute");
+    input.focus();
+    fireEvent.change(input, { target: { value: "45" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.startsAt.getMinutes()).toBe(45);
+    expect(input.value).toBe("45");
+  });
+
+  it("hour above 23 reverts on blur", () => {
+    const { container } = renderStartTab();
+    const oldStartsAt = silenceFormStore.data.startsAt.toISOString();
+    const input = timeInput(container, ".components-hour");
+    input.focus();
+    fireEvent.change(input, { target: { value: "25" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.startsAt.toISOString()).toBe(oldStartsAt);
+    expect(input.value).toBe("00");
+  });
+
+  it("minute above 59 reverts on blur", () => {
+    const { container } = renderStartTab();
+    const oldStartsAt = silenceFormStore.data.startsAt.toISOString();
+    const input = timeInput(container, ".components-minute");
+    input.focus();
+    fireEvent.change(input, { target: { value: "60" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.startsAt.toISOString()).toBe(oldStartsAt);
+    expect(input.value).toBe("00");
+  });
+
+  it("Enter then blur commits once", () => {
+    const { container } = renderStartTab();
+    const input = timeInput(container, ".components-minute");
+    input.focus();
+    fireEvent.change(input, { target: { value: "45" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.startsAt.getMinutes()).toBe(45);
+    expect(input.value).toBe("45");
+  });
+
+  it("hour inc button updates input value", () => {
+    const { container } = renderStartTab();
+    const buttons = container.querySelectorAll("td > span");
+    fireEvent.click(buttons[0]); // hour inc
+    expect(timeInput(container, ".components-hour").value).toBe("01");
+  });
+});
+
+describe("<TabContentEnd /> manual time input", () => {
+  it("typing hour and blurring updates endsAt", () => {
+    const { container } = render(
+      <TabContentEnd silenceFormStore={silenceFormStore} />,
+    );
+    const input = container.querySelector<HTMLInputElement>(
+      ".components-hour input",
+    )!;
+    input.focus();
+    fireEvent.change(input, { target: { value: "5" } });
+    fireEvent.blur(input);
+    expect(silenceFormStore.data.endsAt.getHours()).toBe(5);
+    expect(input.value).toBe("05");
+  });
+});

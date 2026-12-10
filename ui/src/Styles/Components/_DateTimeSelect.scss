@@ -26,6 +26,34 @@
   }
 }
 
+.components-hour-minute-input {
+  // two zero-padded digits ("00".."59") plus a little breathing room
+  width: 2.5ch;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bs-border-radius);
+  background-color: transparent;
+  color: var(--bs-body-color);
+  font-size: 2.5rem;
+  text-align: center;
+
+  // hide native spinners: custom inc/dec buttons are used instead
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  &:hover,
+  &:focus {
+    border-color: var(--bs-border-color);
+    outline: none;
+    box-shadow: none;
+  }
+}
+
 .components-date-range {
   &.rdp-root {
     --rdp-cell-size: 40px;
@@ -135,7 +163,8 @@
     color: var(--bs-white);
   }
 
-  .rdp-day.rdp-selected.rdp-range_middle:not(.rdp-range_start, .rdp-range_end) .rdp-day_button {
+  .rdp-day.rdp-selected.rdp-range_middle:not(.rdp-range_start, .rdp-range_end)
+    .rdp-day_button {
     background-color: var(--bs-light);
     color: var(--karma-components-date-range-sub-color);
   }
